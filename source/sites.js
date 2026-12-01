@@ -6,3 +6,42 @@ const BRANCHES = [{"key":"동부","name":"동부지사"},{"key":"서부","name":
 function siteOrgName(st){ st = st || {}; const co = st.company || ''; return (co && !/베스트/.test(co)) ? (co + ' ' + (st.br || '')).trim() : '에스텍베스트 ' + st.br + '지사'; }
 
 try{ if(window.StecMaster){ StecMaster.mergeSites(SITES); StecMaster.mergeBranchObjs(BRANCHES); } }catch(e){} /*sm-sites*/
+
+/* ---------- 에스텍 그룹 전체 사업장 (2026.12 — 에스텍베스트 4개 지사 + 그룹사 사업장) ----------
+ * 회사 · 조직 구분은 통합관리 시스템 「회사·조직」 표 번호를 씁니다. 기준정보(📂 자료)에 올린 사업장도 함께 들어옵니다.
+ * 공개 저장소이므로 현장 책임자 이름 · 연락처는 넣지 않습니다 — Designed & Developed by Rat Rae Choi */
+const GROUP_CO = [['에스텍에이스', 'G107'], ['에스텍퍼스트', 'G118'], ['에스텍세이프', 'G125'], ['에스텍시스템 인프라사업부문', 'G045'], ['에스텍시스템 부경본부', 'G024'],
+  ['에스텍플러스', 'G133'], ['에스텍프라임', 'G141'], ['에스텍에코', 'G144'], ['어울림에프', 'G153'], ['에스텍시스템', 'G001']];
+const GROUP_SITE_ROWS = [
+  ['에스텍시스템 인프라사업부문', '인스파이어 리조트', '호텔', 182], ['에스텍시스템 인프라사업부문', '은평성모병원', '병원', 149], ['에스텍시스템 인프라사업부문', '성의교정', '대학교', 90],
+  ['에스텍시스템 인프라사업부문', '의정부성모병원', '병원', 79], ['에스텍시스템 인프라사업부문', '광주삼성전자', '공장', 56], ['에스텍시스템 인프라사업부문', '롯데리조트 김해', '호텔', 45],
+  ['에스텍시스템 인프라사업부문', '삼육서울병원', '병원', 41], ['에스텍시스템 인프라사업부문', '하이브(빅히트)', '오피스', 31], ['에스텍시스템 인프라사업부문', 'KT&G세종타워 P2', '오피스', 23],
+  ['에스텍시스템 인프라사업부문', '대명루첸타워', '오피스', 26], ['에스텍시스템 인프라사업부문', 'KT&G세종타워 P3', '오피스', 14],
+  ['에스텍에이스', '고려대학교', '대학교', 217], ['에스텍에이스', '대구 계명대동산병원', '병원', 160], ['에스텍에이스', '성빈센트병원', '병원', 136],
+  ['에스텍에이스', '이대목동병원', '병원', 90], ['에스텍에이스', '한남대학교', '대학교', 63], ['에스텍에이스', '신분당선 1,3구역 미화', '지하철', 56],
+  ['에스텍에이스', '해성1, 2빌딩', '오피스', 50], ['에스텍에이스', '신분당선 1,2구역 미화', '지하철', 47], ['에스텍에이스', '아주대학교 기숙사', '대학교', 29],
+  ['에스텍에이스', '현대병원', '병원', 25], ['에스텍세이프', '금호타이어 광주공장', '공장', 32], ['에스텍세이프', '금호타이어 곡성공장', '공장', 41],
+  ['에스텍퍼스트', '안산사랑의병원', '병원', 26], ['에스텍퍼스트', '인천사랑병원', '병원', 26], ['에스텍시스템 부경본부', '고려아연', '공장', 37]
+];
+(function () { var id = 900000; GROUP_SITE_ROWS.forEach(function (g) {
+  for (var i = 0; i < SITES.length; i++) if (SITES[i] && SITES[i].name === g[1]) return;
+  SITES.push({ id: ++id, br: '', company: g[0], name: g[1], since: '', addr: '', type: g[2], work: '미화', shift: '', total: g[3], m: 0, f: 0, sec: 0, cln: g[3], etc: 0, note: '', mgr: '', pos: '', mtel: '', stel: '' });
+}); })();
+const BEST_BR_OU = { '동부': 'O02', '서부': 'O06', '남부': 'O07', '중부': 'O08' };
+function siteCo(st) { return st && st.company && !/베스트/.test(st.company) ? String(st.company) : ''; }
+function siteBr(st) { st = st || {}; const co = siteCo(st); return co ? (co + (st.br ? ' ' + st.br : '')) : (st.br ? st.br + '지사' : '에스텍베스트'); }
+function siteGroupKey(st) { return siteCo(st) || (st && st.br) || ''; }
+function siteOuG(st) { const co = siteCo(st); if (co) { const g = GROUP_CO.find(x => x[0] === co || co.indexOf(x[0]) === 0); return g ? g[1] : ''; } return BEST_BR_OU[st && st.br] || 'O01'; }
+/* 관리범위 — 통합관리 콘솔 「🔐 프로그램별 권한」(없으면 공통 관리범위). 회사·조직 번호를 모르는 사업장은 보여 줌 */
+function siteAllowedG(st) {
+  const A = window.APP_ACCESS || {};
+  if (A.scope) { if (A.scope.all || !A.perm_map) return true; const ou = siteOuG(st); return !ou || !!A.perm_map[ou]; }
+  const allow = A.branches && A.branches.length ? A.branches : null;
+  return !allow || !!siteCo(st) || allow.includes(st.br);
+}
+/* 목록 위 구분 칩: 에스텍베스트 지사 + 사업장이 있는 그룹사 */
+function siteChipKeys() {
+  const out = BRANCHES.map(b => b.key), seen = new Set(out);
+  SITES.forEach(s => { const k = siteCo(s); if (k && !seen.has(k)) { seen.add(k); out.push(k); } });
+  return out.filter(k => SITES.some(s => siteGroupKey(s) === k && siteAllowedG(s)));
+}

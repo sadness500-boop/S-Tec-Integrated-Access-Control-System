@@ -137,7 +137,7 @@ const L = k => (AC.cfg.labels && AC.cfg.labels[k]) || ({ dept: '방문부서', h
 
 /* ---------- 사업장 ---------- */
 let SITE_LIST = [];
-function buildSites() { SITE_LIST = SITES.map(s => ({ key: 'b' + s.id, name: s.name, br: s.br, type: s.type, work: s.work })); }
+function buildSites() { SITE_LIST = SITES.filter(siteAllowedG).map(s => ({ key: 'b' + s.id, name: s.name, br: s.br, company: s.company || '', type: s.type, work: s.work })); }
 const CHK = i => ((AC.cfg.checks && AC.cfg.checks.length ? AC.cfg.checks : curProf().checks)[i]);
 function siteName() { return AC.cfg.site && AC.cfg.site.name || '사업장 미지정'; }
 function siteTypeName() { const p = profOf(AC.cfg.siteType); return p ? p.name : '유형 미선택'; }
