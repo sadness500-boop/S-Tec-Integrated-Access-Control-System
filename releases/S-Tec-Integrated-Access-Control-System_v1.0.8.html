@@ -3575,6 +3575,44 @@ const BRANCHES = [{"key":"동부","name":"동부지사"},{"key":"서부","name":
 function siteOrgName(st){ st = st || {}; const co = st.company || ''; return (co && !/베스트/.test(co)) ? (co + ' ' + (st.br || '')).trim() : '에스텍베스트 ' + st.br + '지사'; }
 
 try{ if(window.StecMaster){ StecMaster.mergeSites(SITES); StecMaster.mergeBranchObjs(BRANCHES); } }catch(e){} /*sm-sites*/
+/* ---------- 에스텍 그룹 전체 사업장 (2026.12 — 에스텍베스트 4개 지사 + 그룹사 사업장) ----------
+ * 회사 · 조직 구분은 통합관리 시스템 「회사·조직」 표 번호를 씁니다. 기준정보(📂 자료)에 올린 사업장도 함께 들어옵니다.
+ * 공개 저장소이므로 현장 책임자 이름 · 연락처는 넣지 않습니다 — Designed & Developed by Rat Rae Choi */
+const GROUP_CO = [['에스텍에이스', 'G107'], ['에스텍퍼스트', 'G118'], ['에스텍세이프', 'G125'], ['에스텍시스템 인프라사업부문', 'G045'], ['에스텍시스템 부경본부', 'G024'],
+  ['에스텍플러스', 'G133'], ['에스텍프라임', 'G141'], ['에스텍에코', 'G144'], ['어울림에프', 'G153'], ['에스텍시스템', 'G001']];
+const GROUP_SITE_ROWS = [
+  ['에스텍시스템 인프라사업부문', '인스파이어 리조트', '호텔', 182], ['에스텍시스템 인프라사업부문', '은평성모병원', '병원', 149], ['에스텍시스템 인프라사업부문', '성의교정', '대학교', 90],
+  ['에스텍시스템 인프라사업부문', '의정부성모병원', '병원', 79], ['에스텍시스템 인프라사업부문', '광주삼성전자', '공장', 56], ['에스텍시스템 인프라사업부문', '롯데리조트 김해', '호텔', 45],
+  ['에스텍시스템 인프라사업부문', '삼육서울병원', '병원', 41], ['에스텍시스템 인프라사업부문', '하이브(빅히트)', '오피스', 31], ['에스텍시스템 인프라사업부문', 'KT&G세종타워 P2', '오피스', 23],
+  ['에스텍시스템 인프라사업부문', '대명루첸타워', '오피스', 26], ['에스텍시스템 인프라사업부문', 'KT&G세종타워 P3', '오피스', 14],
+  ['에스텍에이스', '고려대학교', '대학교', 217], ['에스텍에이스', '대구 계명대동산병원', '병원', 160], ['에스텍에이스', '성빈센트병원', '병원', 136],
+  ['에스텍에이스', '이대목동병원', '병원', 90], ['에스텍에이스', '한남대학교', '대학교', 63], ['에스텍에이스', '신분당선 1,3구역 미화', '지하철', 56],
+  ['에스텍에이스', '해성1, 2빌딩', '오피스', 50], ['에스텍에이스', '신분당선 1,2구역 미화', '지하철', 47], ['에스텍에이스', '아주대학교 기숙사', '대학교', 29],
+  ['에스텍에이스', '현대병원', '병원', 25], ['에스텍세이프', '금호타이어 광주공장', '공장', 32], ['에스텍세이프', '금호타이어 곡성공장', '공장', 41],
+  ['에스텍퍼스트', '안산사랑의병원', '병원', 26], ['에스텍퍼스트', '인천사랑병원', '병원', 26], ['에스텍시스템 부경본부', '고려아연', '공장', 37]
+];
+(function () { var id = 900000; GROUP_SITE_ROWS.forEach(function (g) {
+  for (var i = 0; i < SITES.length; i++) if (SITES[i] && SITES[i].name === g[1]) return;
+  SITES.push({ id: ++id, br: '', company: g[0], name: g[1], since: '', addr: '', type: g[2], work: '미화', shift: '', total: g[3], m: 0, f: 0, sec: 0, cln: g[3], etc: 0, note: '', mgr: '', pos: '', mtel: '', stel: '' });
+}); })();
+const BEST_BR_OU = { '동부': 'O02', '서부': 'O06', '남부': 'O07', '중부': 'O08' };
+function siteCo(st) { return st && st.company && !/베스트/.test(st.company) ? String(st.company) : ''; }
+function siteBr(st) { st = st || {}; const co = siteCo(st); return co ? (co + (st.br ? ' ' + st.br : '')) : (st.br ? st.br + '지사' : '에스텍베스트'); }
+function siteGroupKey(st) { return siteCo(st) || (st && st.br) || ''; }
+function siteOuG(st) { const co = siteCo(st); if (co) { const g = GROUP_CO.find(x => x[0] === co || co.indexOf(x[0]) === 0); return g ? g[1] : ''; } return BEST_BR_OU[st && st.br] || 'O01'; }
+/* 관리범위 — 통합관리 콘솔 「🔐 프로그램별 권한」(없으면 공통 관리범위). 회사·조직 번호를 모르는 사업장은 보여 줌 */
+function siteAllowedG(st) {
+  const A = window.APP_ACCESS || {};
+  if (A.scope) { if (A.scope.all || !A.perm_map) return true; const ou = siteOuG(st); return !ou || !!A.perm_map[ou]; }
+  const allow = A.branches && A.branches.length ? A.branches : null;
+  return !allow || !!siteCo(st) || allow.includes(st.br);
+}
+/* 목록 위 구분 칩: 에스텍베스트 지사 + 사업장이 있는 그룹사 */
+function siteChipKeys() {
+  const out = BRANCHES.map(b => b.key), seen = new Set(out);
+  SITES.forEach(s => { const k = siteCo(s); if (k && !seen.has(k)) { seen.add(k); out.push(k); } });
+  return out.filter(k => SITES.some(s => siteGroupKey(s) === k && siteAllowedG(s)));
+}
 </script>
 <script>/* =====================================================================
  * S-Tec Integrated Access Control System (에스텍 통합 출입관리 시스템) v1.0.0 — 핵심 로직
@@ -3715,7 +3753,7 @@ const L = k => (AC.cfg.labels && AC.cfg.labels[k]) || ({ dept: '방문부서', h
 
 /* ---------- 사업장 ---------- */
 let SITE_LIST = [];
-function buildSites() { SITE_LIST = SITES.map(s => ({ key: 'b' + s.id, name: s.name, br: s.br, type: s.type, work: s.work })); }
+function buildSites() { SITE_LIST = SITES.filter(siteAllowedG).map(s => ({ key: 'b' + s.id, name: s.name, br: s.br, company: s.company || '', type: s.type, work: s.work })); }
 const CHK = i => ((AC.cfg.checks && AC.cfg.checks.length ? AC.cfg.checks : curProf().checks)[i]);
 function siteName() { return AC.cfg.site && AC.cfg.site.name || '사업장 미지정'; }
 function siteTypeName() { const p = profOf(AC.cfg.siteType); return p ? p.name : '유형 미선택'; }
@@ -4783,7 +4821,7 @@ function renderSet() {
   $('#p-set').innerHTML = `
   <section class="card sethead" style="--c:#7A2E8E"><div class="shg">
    <div class="shz shty"><span class="shico">${P.icon}</span><div style="min-width:0"><small class="k">사업장 유형</small><b>${esc(AC.cfg.siteType ? P.name : '미선택(공장 기본값 사용 중)')}</b><p>${esc(P.desc)}</p><button class="btn" id="tyChg">🏷 유형 바꾸기</button></div></div>
-   <div class="shz shsite"><small class="k">운영 사업장</small><div class="shrow"><select id="sSite" aria-label="에스텍 그룹 사업장에서 고르기"><option value="">— 직접 입력 —</option>${['동부', '서부', '남부', '중부'].map(br => `<optgroup label="${br}지사">${SITE_LIST.filter(s => s.br === br).map(s => `<option value="${s.key}" ${c.site.key === s.key ? 'selected' : ''}>${esc(s.name)} (${esc(s.type)})</option>`).join('')}</optgroup>`).join('')}</select>
+   <div class="shz shsite"><small class="k">운영 사업장</small><div class="shrow"><select id="sSite" aria-label="에스텍 그룹 사업장에서 고르기"><option value="">— 직접 입력 —</option>${siteChipKeys().map(br => `<optgroup label="${BEST_BR_OU[br] ? br + '지사' : br}">${SITE_LIST.filter(s => siteGroupKey(s) === br).map(s => `<option value="${s.key}" ${c.site.key === s.key ? 'selected' : ''}>${esc(s.name)} (${esc(s.type)})</option>`).join('')}</optgroup>`).join('')}</select>
      <input id="sSiteN" value="${esc(c.site.name || '')}" placeholder="사업장 이름" aria-label="사업장 이름"><button class="btn pri" id="sSiteOk">저장</button></div>
      <p class="hint">이 기기(보안실 PC · 태블릿)가 출입을 처리하는 사업장 — 에스텍 그룹 사업장에서 고르거나 이름을 직접 넣습니다. 공유 서버에서는 지사 단위로 권한이 나뉩니다.</p></div>
    <button class="shz intgbtn ${open ? 'on' : ''}" id="intgTog" type="button" aria-expanded="${open}" aria-controls="intgPanel"><span class="ib">🔌</span><span><b>기존 시스템 연동 (커스터마이징)</b><small>가져오기 · 내보내기 · 웹훅 · 서버 수신</small>${hkSt ? `<span class="st">${esc(hkSt)}</span>` : ''}</span><span class="chev">▾</span></button>
@@ -4904,7 +4942,7 @@ async function init() {
   $('#medTog').onclick = () => { UI.hideMedia = !UI.hideMedia; saveUI(); mt(); }; mt();
   if (!UI.F || typeof UI.F !== 'object') UI.F = { per: 'm' };
   applyTheme(UI.theme); renderHeader(); showGate(); mediaInit(); bindSearch(); bindLock(); armLock(); renderAll(); renderShareState(); setTimeout(ensureSiteType, 300);
-  window.addEventListener('app-access', () => renderAll());
+  window.addEventListener('app-access', () => { buildSites(); renderAll(); });
   window.addEventListener('resize', () => { clearTimeout(V.rt); V.rt = setTimeout(drawCharts, 200); });
   setInterval(() => { renderShareState(); if (SHARE.ok == null && sbClient()) flushShare(); if (UI.tab === 'entry' && !document.activeElement.closest('.fg')) renderTodayList(); renderHeroStats(); }, 30000);
   await buildSignature(kstNow()); $('#sigImg').src = V.sig;
@@ -7386,14 +7424,12 @@ ${hide ? hide + '{display:none!important}' : ''}
     bar.classList.toggle('dk', darkBg(bar));
     bar.innerHTML =
       `<button type="button" class="sb-c man" data-a="manual" title="사용자 매뉴얼 — 보기 · Word · PPT 내려받기">${I('book')}<span class="sb-t">사용자 매뉴얼</span></button>` +
-      (p ? (S.me && S.me.filled ? `<button type="button" class="sb-c me1" data-a="me" title="내 정보 등록 · 고치기 — 사진 · 소속 · 직책 · 전화 · 이메일 (모든 프로그램 · 만드는 자료에 같이 들어감)">${I('me')}<span class="sb-t">내 정보 등록</span></button>`
-        : `<button type="button" class="sb-c me0" data-a="me" title="내 정보 등록 — 사진 · 소속 · 직책 · 전화 · 이메일 (모든 프로그램 · 만드는 자료에 같이 들어감)">${I('me')}<span class="sb-t">내 정보 등록</span><span class="dot"></span></button>`) : '') +
-      (has(CFG.qr) ? `<button type="button" class="sb-c ic" data-a="qr" title="다운로드 QR — 사이트 주소 · 북마크">${I('qr')}</button>` : '') +
+            (has(CFG.qr) ? `<button type="button" class="sb-c ic" data-a="qr" title="다운로드 QR — 사이트 주소 · 북마크">${I('qr')}</button>` : '') +
       (has(CFG.share) ? `<button type="button" class="sb-c ic" data-a="share" title="친구추천 — 주소 · QR 보내기">${I('share')}</button>` : '') +
       `<span class="sb-g" title="프로그램 화면 크기"><button type="button" data-a="z-" title="화면 줄이기">${I('minus', 16)}</button><button type="button" class="zv" data-a="z0" title="100%로">${Math.round(zGet() * 100)}%</button><button type="button" data-a="z+" title="화면 키우기">${I('plus', 16)}</button></span>` +
       (thBtn('light') ? `<span class="sb-g" title="화면 밝기"><button type="button" data-a="th" data-t="light" class="${th === 'light' ? 'on' : ''}" title="주간">${I('sun', 17)}</button><button type="button" data-a="th" data-t="dark" class="${th === 'dark' ? 'on' : ''}" title="야간">${I('moon', 16)}</button><button type="button" data-a="th" data-t="system" class="${th === 'system' ? 'on' : ''}" title="시스템">${I('sys', 17)}</button></span>` : '') +
       (k ? `<button type="button" class="sb-c con${k === 'mgr' ? ' mg' : ''}" data-a="console" title="${E(CON_LABEL[k])}">${I(k === 'mgr' ? 'org' : 'shield')}<span class="sb-t">${E(CON_LABEL[k])}</span>${pend ? `<span class="nb">${pend > 99 ? '99+' : pend}</span>` : ''}</button>` : '') +
-      `<button type="button" class="sb-c acc" data-a="${p ? 'card' : 'acct'}" title="${p ? '내 정보 보기 — 사진 · 소속 · 직책 · 전화 · 이메일 / 계정 · 로그아웃' : '로그인'}">${p && S.me && S.me.photo ? `<img class="av" src="${E(S.me.photo)}" alt="">` : I('acct')}<span class="sb-t">${E(p ? (p.name || p.email || '내 계정') : '로그인')}${p && S.me && S.me.title ? `<small>${E(S.me.title)}</small>` : ''}</span></button>`;
+      `<button type="button" class="sb-c acc" data-a="${p ? 'card' : 'acct'}" title="${p ? '내 정보 — 사진 · 소속 · 직책 · 전화 · 이메일 보기 · 「내 정보 수정」으로 등록 / 계정 · 로그아웃' : '로그인'}">${p && S.me && S.me.photo ? `<img class="av" src="${E(S.me.photo)}" alt="">` : I('acct')}<span class="sb-t">${E(p ? (p.name || p.email || '내 계정') : '로그인')}${p && S.me && S.me.title ? `<small>${E(S.me.title)}</small>` : ''}</span>${p && S.me && !S.me.filled ? '<span class="dot" title="내 정보를 아직 등록하지 않았습니다 — 눌러서 「내 정보 수정」"></span>' : ''}</button>`;
   }
   function clickSel(s) { const el = $(s); if (el) { el.click(); return true; } return false; }
   function onClick(e) {
