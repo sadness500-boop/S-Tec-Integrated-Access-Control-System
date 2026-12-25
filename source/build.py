@@ -3,6 +3,7 @@
 # 라이브러리 · 그림을 모두 파일 안에 넣어 외부 스크립트 · CDN을 쓰지 않습니다(정보 누출 방지).
 # Designed & Developed by Rat Rae Choi
 import base64, json, os, sys
+_ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]   # --force 같은 옵션은 출력 경로가 아님
 S = os.path.dirname(os.path.abspath(__file__)) + '/'
 V = S + 'vendor/'
 ROOT = os.path.abspath(S + '..') + '/'
@@ -24,7 +25,7 @@ for ph, val in [('<!--LIBS-->', LIBS), ('<!--QR-->', rd(V + 'qr.html')), ('/*HER
                 ('/*SUPABASE*/', rd(V + 'supabase.js')), ('/*AUTH*/', rd(V + 'auth.js')), ('/*APPACCESS*/', scr(rd(S + 'app-access.js')))]:
     assert html.count(ph) == 1, ph
     html = html.replace(ph, val)
-out = sys.argv[1] if len(sys.argv) > 1 else ROOT + 'index.html'
+out = _ARGS[0] if len(_ARGS) > 0 else ROOT + 'index.html'
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 # 안전장치: index.html 에만 고친 내용이 있으면(빌드 없이 직접 고친 것) 덮어써서 지우지 않도록 멈춤 — source 로 옮긴 뒤 다시, 또는 --force
 if os.path.abspath(out) == os.path.abspath(ROOT + 'index.html') and os.path.exists(out) and '--force' not in sys.argv:
