@@ -1,7 +1,7 @@
 {
-  "version": "1.0.8",
-  "date": "2026-11-22",
-  "note": "제작자 관리매뉴얼을 공개 파일에서 빼고 서버 비공개 보관함으로 — 제작자만 보기 · 내려받기 · 통합관리시스템 공통 상단 버튼",
-  "html": "releases/S-Tec-Integrated-Access-Control-System_v1.0.8.html",
-  "apk": "releases/S-Tec-Integrated-Access-Control-System_v1.0.8.apk"
+  "version": "1.1.0",
+  "date": "2026-12-25",
+  "note": "👥 인원명부 연동 — 출입 담당(근무자) 지정 때 통합관리 콘솔 사원명부에서 고르면 직책 · 소속 · 지사 자동 입력",
+  "html": "releases/S-Tec-Integrated-Access-Control-System_v1.1.0.html",
+  "apk": "releases/S-Tec-Integrated-Access-Control-System_v1.1.0.apk"
 }

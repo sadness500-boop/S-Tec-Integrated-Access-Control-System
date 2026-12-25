@@ -85,3 +85,6 @@ docs/                 출력물 예시 · 사용자 매뉴얼 (제작자 관리�
 빌드: `python3 source/build.py`
 
 Designed & Developed by Rat Rae Choi
+
+#### v1.1.0 (2026-12-25)
+- 👥 인원명부 연동 — 출입 담당(근무자) 지정 때 통합관리 콘솔 사원명부에서 고르면 직책 · 소속 · 지사 자동 입력
