@@ -93,6 +93,9 @@ function bindMgrForm(root, done) {
   let photo = UI.manager ? (UI.manager.photo || '') : ((window.STEC_ME && STEC_ME.photo) || '');
   root.querySelector('#mgFile').onchange = ev => { const f = ev.target.files[0]; if (f) readPhoto(f, d => { photo = d; root.querySelector('#mgAv').innerHTML = `<img src="${d}" alt="">`; }); };
   root.querySelector('#mgNoPh').onclick = () => { photo = ''; root.querySelector('#mgAv').textContent = (root.querySelector('#mgName').value || '담')[0]; };
+  try { if (window.StecMaster && StecMaster.rosterAttach) StecMaster.rosterAttach('stac', root.querySelector('#mgName'), '', r => { /* v1.12 👥 인원명부에서 고른 근무자 */
+    const q = k => root.querySelector(k); if (r.duty) q('#mgTitle').value = r.duty; if (r.site || r.org) q('#mgOrg').value = r.site || r.org;
+    const b = BRANCHES.find(b => b.name === r.org || (r.org || '').indexOf(b.key) === 0); if (b) q('#mgBr').value = b.key; }); } catch (e) { }
   return () => {
     const name = root.querySelector('#mgName').value.trim();
     if (!name) { root.querySelector('#mgErr').textContent = '출입 담당(근무자) 성명을 입력해야 프로그램이 시작됩니다.'; root.querySelector('#mgName').focus(); return false; }
