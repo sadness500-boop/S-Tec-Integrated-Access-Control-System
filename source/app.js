@@ -10,7 +10,7 @@ const APP = {
   name: 'S-Tec Integrated Access Control System',
   ko: '통합 출입관리 시스템',
   code: 'stac',
-  version: 'v1.2.0',
+  version: 'v1.2.1',
   build: '2026-11-20',
   shareUrl: 'https://sadness500-boop.github.io/S-Tec-Integrated-Access-Control-System/',
   apkUrl: 'https://github.com/sadness500-boop/S-Tec-Integrated-Access-Control-System/releases/download/app-latest/stac-latest.apk',
@@ -376,6 +376,10 @@ function linkIngested() {
   });
 }
 async function pushAllShare() { ['cos', 'people', 'cars', 'visits'].forEach(k => Object.keys(AC[k]).forEach(id => { if (!AC[k][id].sample) SHARE.q[k].add(id); })); SHARE.ok = null; await flushShare(); }
+/* 안정화: 로그인 뒤 하루 한 번, 이 기기에만 있던 기록을 공유 서버에 자동으로 올림 — 다른 기기 · 본사 집계 · 고객사 포털 리포트가 같은 기록을 봄 */
+(function autoShareBackfill() { let n = 0; const t = setInterval(() => { n++; const A = window.STAC_AUTH, sb = A && A.client && A.profile ? A.client : null;
+  if (sb) { clearInterval(t); try { const k = 'stac_share_auto', last = +localStorage.getItem(k) || 0; if (Date.now() - last > 864e5) { localStorage.setItem(k, String(Date.now())); setTimeout(() => { pushAllShare().catch(() => { }); }, 8000); } } catch (e) { } }
+  else if (n > 90) clearInterval(t); }, 4000); })();
 function renderShareState() {
   const el = $('#shareState'); if (!el) return;
   const sb = sbClient();
